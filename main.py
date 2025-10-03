@@ -66,3 +66,21 @@ def alterar_campo(id_livro):
     finally:
         conexao.close()
 
+def remover_livros(id):
+    conexao = sqlite3.connect("biblioteca.db")
+    cursor = conexao.cursor()
+    try:
+        conexao = sqlite3.connect("biblioteca.db")
+        cursor = conexao.cursor()
+        cursor.execute("DELETE FROM livros WHERE id = ?", (id,))
+        conexao.commit()
+        if cursor.rowcount > 0:
+            print("livro foi removido.")
+        else:
+            print("Nenhum livro encontrado com o ID fornecido.")
+    except Exception as erro:
+        print(f"erro ao tentar excluir livro {erro}")
+    finally:
+        if conexao:
+            conexao.close()
+remover_livros(input("Digite o ID para deletar: "))
