@@ -35,17 +35,34 @@ def cadastrar_livro(titulo, autor, ano):
     )
     # #Confirmar as alterações no banco
     conexao.commit()
-cadastrar_livro(
-titulo= input("Titulo do livro: "), 
-autor= input("Autor do Livro: "), 
-ano= input("Ano do livro: "))
+# cadastrar_livro(
+# titulo= input("Titulo do livro: "), 
+# autor= input("Autor do Livro: "), 
+# ano= input("Ano do livro: "))
 
 def listar_livros():
     conexao = sqlite3.connect("biblioteca.db")
     cursor = conexao.cursor()
     cursor.execute("SELECT * FROM livros")
     for linha in cursor.fetchall():
-        print(f"ID: {linha[0]} | NOME: {linha[1]} | IDADE: {linha[2]} | CURSO: {linha[3]}")
+        print(f"ID: {linha[0]} | LIVRO: {linha[1]} | AUTOR: {linha[2]} | ANO: {linha[3]}")
 print("-"*50)
 listar_livros()
+
+def alterar_campo(id_livro):
+    try:
+        conexao = sqlite3.connect("biblioteca.db")
+        cursor = conexao.cursor()
+        cursor.execute("SELECT disponivel FROM livros WHERE id = ?", (id_livro))
+        resultado = cursor.fetchone()
+        if resultado[0] == "Sim":
+            novo_status = "Não"
+        else:
+            novo_status = "Sim"
+        cursor.execute("UPDATE LIVROS SET disponivel = ? WHERE = ?", (novo_status, id_livro))
+        conexao.commit()
+    except Exception as erro:
+        print(f"Ocorreu um erro {erro}")
+    finally:
+        conexao.close()
 
