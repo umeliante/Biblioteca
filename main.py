@@ -22,23 +22,24 @@ def criar_tabela():
         #Sempre fechar a conexão
         if conexao:
             conexao.close()
-criar_tabela()
+
 def cadastrar_livro(titulo, autor, ano):
     # #Inserir um dado na tabela
-    conexao = sqlite3.connect("biblioteca.db")
-    cursor = conexao.cursor()
-    cursor.execute("""
-    INSERT INTO livros (titulo, autor, ano, disponivel)
-    VALUES (?, ?, ?, ?)
-    """,
-    (titulo, autor, ano, "sim")
-    )
-    # #Confirmar as alterações no banco
-    conexao.commit()
-# cadastrar_livro(
-# titulo= input("Titulo do livro: "), 
-# autor= input("Autor do Livro: "), 
-# ano= input("Ano do livro: "))
+    try:
+        conexao = sqlite3.connect("biblioteca.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        INSERT INTO livros (titulo, autor, ano, disponivel)
+        VALUES (?, ?, ?, ?)
+        """,
+        (titulo, autor, ano, "sim")
+        )
+        # #Confirmar as alterações no banco
+        conexao.commit()
+    except Exception as erro:
+        print(f"Ocorreu um erro {erro}")
+    finally:
+        conexao.close()
 
 def listar_livros():
     conexao = sqlite3.connect("biblioteca.db")
@@ -47,18 +48,17 @@ def listar_livros():
     for linha in cursor.fetchall():
         print(f"ID: {linha[0]} | LIVRO: {linha[1]} | AUTOR: {linha[2]} | ANO: {linha[3]}")
 print("-"*50)
-listar_livros()
 
 def alterar_campo(id_livro):
     try:
         conexao = sqlite3.connect("biblioteca.db")
         cursor = conexao.cursor()
-        cursor.execute("SELECT disponivel FROM livros WHERE id = ?", (id_livro))
+        cursor.execute("SELECT disponivel FROM livros WHERE id = ?", (id_livro,))
         resultado = cursor.fetchone()
-        if resultado[0] == "Sim":
-            novo_status = "Não"
+        if resultado[0] == "sim":
+            novo_status = "não"
         else:
-            novo_status = "Sim"
+            novo_status = "sim"
         cursor.execute("UPDATE LIVROS SET disponivel = ? WHERE = ?", (novo_status, id_livro))
         conexao.commit()
     except Exception as erro:
@@ -83,4 +83,35 @@ def remover_livros(id):
     finally:
         if conexao:
             conexao.close()
-remover_livros(input("Digite o ID para deletar: "))
+
+# remover_livros(input("Digite o ID para deletar: "))
+
+while True:
+    print("\n1 - Cadastrar")
+    print("2 - Listar")
+    print("3 - Atualizar")
+    print("4 - Remover")
+    print("5 - Sair")
+    opcao = input("Escolha uma opção: ")
+
+    if opcao == "1":
+        titulo = input("Titulo do livro: ")
+        autor = input("Autor do Livro: ") 
+        ano = input("Ano do livro: ")
+
+        cadastrar_livro(titulo, autor, ano)
+    elif opcao == "2":
+        listar_livros()
+        
+    elif opcao == "3":
+        id_livro = input("Digite o ID do livro: ")
+        alterar_campo(id_livro)
+        
+    elif opcao == "4":
+        id = input("Digite ID para remover: ")
+        remover_livros(id)
+    elif opcao == "5":
+        print("Saindo do sistema.")
+        break
+    else:
+        print("Opção inválida.")
