@@ -39,3 +39,13 @@ cadastrar_livro(
 titulo= input("Titulo do livro: "), 
 autor= input("Autor do Livro: "), 
 ano= input("Ano do livro: "))
+
+def listar_livros():
+    conexao = sqlite3.connect("biblioteca.db")
+    cursor = conexao.cursor()
+    cursor.execute("SELECT * FROM livros")
+    for linha in cursor.fetchall():
+        print(f"ID: {linha[0]} | NOME: {linha[1]} | IDADE: {linha[2]} | CURSO: {linha[3]}")
+print("-"*50)
+listar_livros()
+
