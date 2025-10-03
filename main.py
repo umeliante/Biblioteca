@@ -38,5 +38,4 @@ def cadastrar_livro(titulo, autor, ano):
 cadastrar_livro(
 titulo= input("Titulo do livro: "), 
 autor= input("Autor do Livro: "), 
-ano= input("Ano do livro"))
-
+ano= input("Ano do livro: "))
